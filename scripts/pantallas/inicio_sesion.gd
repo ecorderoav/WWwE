@@ -14,6 +14,7 @@ const ESCENA_MENU := "res://scenes/ui/menu_principal.tscn"
 
 
 func _ready() -> void:
+	UIUtil.poner_fondo(self)
 	campo_contrasena.secret = true
 	mensaje.text = ""
 	boton_entrar.pressed.connect(_on_entrar_pressed)

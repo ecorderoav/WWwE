@@ -210,6 +210,7 @@ func _peticion(
 ) -> Dictionary:
 	var http := HTTPRequest.new()
 	add_child(http)
+	http.timeout = 10.0  # sin respuesta en 10 s se considera que no hay conexión (RT-03)
 
 	var cabeceras := PackedStringArray(["apikey: " + CLAVE_PUBLICA, "Content-Type: application/json"])
 	if access_token != "":

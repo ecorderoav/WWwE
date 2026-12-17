@@ -18,6 +18,7 @@ const EDAD_MINIMA := 14  # RNF-04
 
 
 func _ready() -> void:
+	UIUtil.poner_fondo(self)
 	campo_contrasena.secret = true
 	campo_repetir.secret = true
 	mensaje.text = ""
