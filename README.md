@@ -15,7 +15,7 @@ saltando, y compite por el mejor tiempo en una clasificación en línea de cada 
 - Jordi Muñoz Sánchez: pruebas
 
 ## Tecnologías
-- Godot 4.4 y GDScript (renderizador Compatibility, OpenGL 3.3)
+- Godot 4.8 y GDScript (renderizador Compatibility, OpenGL 3.3)
 - Supabase: PostgreSQL, autenticación y API REST con políticas RLS
 - Git, GitHub y GitHub Projects
 
@@ -38,7 +38,7 @@ No hace falta instalar nada más. El manual de usuario completo está en el Anex
 ## Instalación y ejecución desde el código fuente
 
 ### Requisitos
-- [Godot Engine 4.4](https://godotengine.org/download) o posterior (versión estándar, no la .NET)
+- [Godot Engine 4.8](https://godotengine.org/download) o posterior (versión estándar, no la .NET)
 - Git o GitHub Desktop para clonar el repositorio
 
 ### Pasos
