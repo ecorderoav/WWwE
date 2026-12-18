@@ -8,6 +8,7 @@ const CLAVE_PUBLICA := "sb_publishable_bxgNOhsasATAXw4EBoI0nw_ygUtSxMO"
 
 # Sesión del jugador mientras el juego está abierto.
 var access_token := ""
+var refresh_token := ""
 var usuario_id := ""
 var correo := ""
 var nombre_usuario := ""
@@ -183,6 +184,7 @@ func _volumen_valido(valor: int) -> bool:
 
 func _limpiar_sesion() -> void:
 	access_token = ""
+	refresh_token = ""
 	usuario_id = ""
 	correo = ""
 	nombre_usuario = ""
@@ -193,6 +195,7 @@ func _guardar_sesion(datos) -> void:
 	if not (datos is Dictionary):
 		return
 	access_token = str(datos.get("access_token", ""))
+	refresh_token = str(datos.get("refresh_token", ""))
 	var usuario: Dictionary = datos.get("user", {})
 	usuario_id = str(usuario.get("id", ""))
 	correo = str(usuario.get("email", ""))
@@ -202,18 +205,47 @@ func _guardar_sesion(datos) -> void:
 
 ## Envía una petición HTTP y devuelve siempre:
 ## { ok: bool, codigo: int, datos: Variant, error: String }
+## La sesión de Supabase caduca a la hora. Si la API responde 401 (por ejemplo, «JWT expired»),
+## se renueva la sesión con el refresh token y se repite la petición una sola vez.
 func _peticion(
 	ruta: String,
 	metodo: int,
 	cuerpo = null,
 	cabeceras_extra: PackedStringArray = PackedStringArray()
 ) -> Dictionary:
+	var r: Dictionary = await _enviar(ruta, metodo, cuerpo, cabeceras_extra, true)
+	if r.codigo == 401 and refresh_token != "" and not ruta.begins_with("/auth/v1/token"):
+		if await _renovar_sesion():
+			r = await _enviar(ruta, metodo, cuerpo, cabeceras_extra, true)
+	return r
+
+
+# Pide a Supabase Auth una sesión nueva a partir del refresh token.
+func _renovar_sesion() -> bool:
+	var cuerpo := {"refresh_token": refresh_token}
+	var r: Dictionary = await _enviar(
+		"/auth/v1/token?grant_type=refresh_token", HTTPClient.METHOD_POST, cuerpo, PackedStringArray(), false
+	)
+	if not r.ok or not (r.datos is Dictionary):
+		return false
+	access_token = str(r.datos.get("access_token", ""))
+	refresh_token = str(r.datos.get("refresh_token", ""))
+	return access_token != ""
+
+
+func _enviar(
+	ruta: String,
+	metodo: int,
+	cuerpo,
+	cabeceras_extra: PackedStringArray,
+	con_sesion: bool
+) -> Dictionary:
 	var http := HTTPRequest.new()
 	add_child(http)
 	http.timeout = 10.0  # sin respuesta en 10 s se considera que no hay conexión (RT-03)
 
 	var cabeceras := PackedStringArray(["apikey: " + CLAVE_PUBLICA, "Content-Type: application/json"])
-	if access_token != "":
+	if con_sesion and access_token != "":
 		cabeceras.append("Authorization: Bearer " + access_token)
 	for cabecera in cabeceras_extra:
 		cabeceras.append(cabecera)

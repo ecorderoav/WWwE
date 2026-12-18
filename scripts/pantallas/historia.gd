@@ -15,11 +15,11 @@ func _ready() -> void:
 	add_child(negro)
 	var datos: Dictionary = Niveles.LUNAS[GestorPartida.luna_actual]
 	var v := UIUtil.centro(self)
-	v.add_theme_constant_override("separation", 14)
+	v.add_theme_constant_override("separation", 10)
 	v.add_child(UIUtil.etiqueta(datos.nombre.to_upper(), 20))
 	texto = UIUtil.etiqueta("\n\n".join(datos.historia), 13)
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texto.custom_minimum_size = Vector2(520, 0)
+	texto.custom_minimum_size = Vector2(580, 0)
 	texto.add_theme_color_override("font_color", Color.WHITE)
 	# El texto ocupa desde el principio su tamaño final, aunque aparezca poco a poco.
 	texto.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
