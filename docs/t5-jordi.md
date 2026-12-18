@@ -1,179 +1,32 @@
-<?php
-/* vim: set expandtab sw=4 ts=4 sts=4: */
-/**
- * phpMyAdmin sample configuration, you can use it as base for
- * manual configuration. For easier setup you can use setup/
- *
- * All directives are explained in Documentation.html and on phpMyAdmin
- * wiki <http://wiki.phpmyadmin.net>.
- *
- * @package PhpMyAdmin
- */
+﻿# T5 - Pruebas del videojuego
 
- /* If the auto-detection code does work properly, you can set to TRUE the
- * $cfg['PmaAbsoluteUri_DisableWarning'] variable below.
- */
-$cfg['PmaAbsoluteUri'] = '';
+## 4.4. Pruebas realizadas
 
+| ID | Prueba | Resultado esperado | Resultado obtenido |
+|---|---|---|---|
+| PT-01 | Controles con flechas y WASD | El personaje se mueve correctamente con ambos sistemas. | OK |
+| PT-02 | Salto largo y salto corto | Manteniendo el botón se consigue un salto más alto; soltándolo antes, uno más corto. | OK |
+| PT-03 | Saltar encima de un alien | El alien desaparece y el personaje sobrevive. | OK |
+| PT-04 | Contacto con un alien | Se pierde un corazón por contacto y, al perder los tres, el nivel se reinicia. | OK |
+| PT-05 | Cristales rojos | Al tocar un cristal rojo se pierde un corazón. | OK |
+| PT-06 | Caer al vacío | El nivel se reinicia automáticamente. | OK |
+| PT-07 | Diálogos de Rex y del alien | Los diálogos aparecen una sola vez y el cronómetro se detiene mientras se muestran. | OK |
+| PT-08 | Cronómetro y nivel completado | El cronómetro funciona y aparece la pantalla de nivel completado mostrando el tiempo. | OK |
+| PT-09 | Desbloqueo de la segunda luna | Al completar la primera luna, la segunda se desbloquea. | KO |
+| PT-10 | Clasificación | El tiempo conseguido aparece en la clasificación. | KO |
+| PT-11 | Volumen de música y efectos | Los controles permiten modificar ambos volúmenes. | OK |
+| PT-12 | Rendimiento (FPS) | El juego mantiene aproximadamente 60 FPS. | OK (75 FPS) |
 
-/**
- * Disable the default warning about $cfg['PmaAbsoluteUri'] not being set
- * You should use this if and ONLY if the PmaAbsoluteUri auto-detection
- * works perfectly.
- */
-$cfg['PmaAbsoluteUri_DisableWarning'] = TRUE;
+## Incidencias detectadas
 
-/**
- * Disable the default warning that is displayed on the DB Details Structure page if
- * any of the required Tables for the relationfeatures could not be found
- */
-$cfg['PmaNoRelation_DisableWarning']  = TRUE;
+- PT-09: La segunda luna permanece bloqueada después de completar la primera.
+- PT-10: El tiempo conseguido por el jugador no aparece en la clasificación.
 
-/** Disable new version check */
-$cfg['VersionCheck'] = false;
+Se adjuntan las capturas de los errores:
 
-/*
- * This is needed for cookie based authentication to encrypt password in
- * cookie
- */
-$cfg['blowfish_secret'] = 'a8b7c6d'; /* YOU MUST FILL IN THIS FOR COOKIE AUTH! */
+- `fallo-pt09.png`
+- `fallo-pt10.png`
 
-/*
- * Servers configuration
- */
-$i = 0;
+## Conclusión
 
-/*
- * First server
- */
-$i++;
-/* Authentication type */
-$cfg['Servers'][$i]['auth_type'] = 'cookie';
-/* Server parameters */
-$cfg['Servers'][$i]['host'] = 'localhost';
-$cfg['Servers'][$i]['connect_type'] = 'tcp';
-$cfg['Servers'][$i]['compress'] = false;
-/* Select mysql if your server does not have mysqli */
-$cfg['Servers'][$i]['extension'] = 'mysqli';
-$cfg['Servers'][$i]['AllowNoPassword'] = false;
-$cfg['Servers'][$i]['port'] = '3306'; // MySQL port 
-$cfg['Servers'][$i]['user'] = 'root'; // MySQL user
-$cfg['Servers'][$i]['password'] = 'root'; // MySQL password 
-
-/*
- * phpMyAdmin configuration storage settings.
- */
-
-/* User used to manipulate with storage */
-// $cfg['Servers'][$i]['controlhost'] = '';
-// $cfg['Servers'][$i]['controluser'] = 'pma';
-// $cfg['Servers'][$i]['controlpass'] = 'pmapass';
-
-/* Storage database and tables */
-// $cfg['Servers'][$i]['pmadb'] = 'phpmyadmin';
-// $cfg['Servers'][$i]['bookmarktable'] = 'pma_bookmark';
-// $cfg['Servers'][$i]['relation'] = 'pma_relation';
-// $cfg['Servers'][$i]['table_info'] = 'pma_table_info';
-// $cfg['Servers'][$i]['table_coords'] = 'pma_table_coords';
-// $cfg['Servers'][$i]['pdf_pages'] = 'pma_pdf_pages';
-// $cfg['Servers'][$i]['column_info'] = 'pma_column_info';
-// $cfg['Servers'][$i]['history'] = 'pma_history';
-// $cfg['Servers'][$i]['table_uiprefs'] = 'pma_table_uiprefs';
-// $cfg['Servers'][$i]['tracking'] = 'pma_tracking';
-// $cfg['Servers'][$i]['designer_coords'] = 'pma_designer_coords';
-// $cfg['Servers'][$i]['userconfig'] = 'pma_userconfig';
-// $cfg['Servers'][$i]['recent'] = 'pma_recent';
-/* Contrib / Swekey authentication */
-// $cfg['Servers'][$i]['auth_swekey_config'] = '/etc/swekey-pma.conf';
-
-/*
- * End of servers configuration
- */
-
-/*
- * Directories for saving/loading files from server
- */
-$cfg['UploadDir'] = '';
-$cfg['SaveDir'] = '';
-
-/**
- * Defines whether a user should be displayed a "show all (records)"
- * button in browse mode or not.
- * default = false
- */
-//$cfg['ShowAll'] = true;
-
-/**
- * Number of rows displayed when browsing a result set. If the result
- * set contains more rows, "Previous" and "Next".
- * default = 30
- */
-//$cfg['MaxRows'] = 50;
-
-/**
- * Use graphically less intense menu tabs
- * default = false
- */
-//$cfg['LightTabs'] = true;
-
-/**
- * disallow editing of binary fields
- * valid values are:
- *   false  allow editing
- *   'blob' allow editing except for BLOB fields
- *   'all'  disallow editing
- * default = blob
- */
-//$cfg['ProtectBinary'] = 'false';
-
-/**
- * Default language to use, if not browser-defined or user-defined
- * (you find all languages in the locale folder)
- * uncomment the desired line:
- * default = 'en'
- */
-//$cfg['DefaultLang'] = 'en';
-//$cfg['DefaultLang'] = 'de';
-
-/**
- * default display direction (horizontal|vertical|horizontalflipped)
- */
-//$cfg['DefaultDisplay'] = 'vertical';
-
-
-/**
- * How many columns should be used for table display of a database?
- * (a value larger than 1 results in some information being hidden)
- * default = 1
- */
-//$cfg['PropertiesNumColumns'] = 2;
-
-/**
- * Set to true if you want DB-based query history.If false, this utilizes
- * JS-routines to display query history (lost by window close)
- *
- * This requires configuration storage enabled, see above.
- * default = false
- */
-//$cfg['QueryHistoryDB'] = true;
-
-/**
- * When using DB-based query history, how many entries should be kept?
- *
- * default = 25
- */
-//$cfg['QueryHistoryMax'] = 100;
-
-/**
- *  Setting this to true allows phpMyAdmin to be included inside a frame.
- *
- * default = false
- */
- 
-$cfg['AllowThirdPartyFraming'] = true;
-
-/*
- * You can find more configuration options in Documentation.html
- * or here: http://wiki.phpmyadmin.net/pma/Config
- */
-?>
+La mayoría de las funciones probadas funcionan correctamente. Se han detectado dos problemas: el desbloqueo de la segunda luna y la aparición del tiempo en la clasificación. En la prueba de rendimiento se han observado 75 FPS, por encima del objetivo aproximado de 60 FPS.
