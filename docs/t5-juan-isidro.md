@@ -28,29 +28,33 @@ Para el requisito de reiniciar el progreso se ha añadido la migración `supabas
 | `registrar_mejor_tiempo` | RF-17 | Conserva la marca menor de cada luna. |
 | `obtener_clasificacion` | RF-18, RNF-03 | Devuelve la clasificación pública sin datos personales. |
 
-## Pruebas que deben ejecutarse en Supabase y Godot
+## Resultados de las pruebas finales
 
-| ID | Prueba | Resultado esperado |
-|---|---|---|
-| PD-01 | Iniciar sesión con dos usuarios y consultar sus perfiles. | Cada usuario solo recibe su propia fila. |
-| PD-02 | Intentar actualizar el perfil del otro usuario mediante la API. | Supabase deniega o no modifica ninguna fila. |
-| PD-03 | Guardar una configuración y volver a iniciar sesión. | Los valores se recuperan correctamente. |
-| PD-04 | Completar un nivel y consultar el progreso. | La fila aparece como desbloqueada y completada. |
-| PD-05 | Ejecutar el reinicio del progreso. | Se eliminan solo las filas del usuario autenticado. |
-| PD-06 | Enviar dos tiempos distintos para una misma luna. | Se conserva únicamente el tiempo menor. |
-| PD-07 | Consultar la clasificación sin iniciar sesión. | Solo aparecen luna, alias, tiempo y posición. |
-| PD-08 | Eliminar una cuenta de prueba. | Desaparecen Auth, perfil, configuración, progreso y tiempos de esa cuenta. |
-| PD-09 | Desconectar internet durante una petición. | El juego muestra un mensaje de falta de conexión. |
+Las pruebas se realizaron los días 17 y 18 de diciembre de 2026 con dos cuentas temporales. Se comprobó el resultado desde las pantallas de Godot y, cuando era necesario confirmar los datos guardados, también mediante la API de Supabase con la sesión de cada usuario.
 
-El desbloqueo de la segunda luna (RF-13) se comprobará en la lógica del juego a partir de los niveles completados de la primera luna. Esta parte no debe darse por terminada hasta que la pantalla de selección de luna utilice el progreso recuperado de Supabase.
+| ID | Prueba | Resultado | Observaciones |
+|---|---|---|---|
+| PR-01 | Registro y creación de datos iniciales | OK | Al registrarse se crearon automáticamente las filas de `players` y `player_settings`, y el juego abrió el menú con el nombre del jugador. |
+| PR-02 | Edad mínima | OK | Una fecha correspondiente a 13 años mostró el mensaje «Debes tener al menos 14 años para registrarte» y no creó la cuenta. |
+| PR-03 | Nombre repetido | OK | Tras corregir el trigger, el juego permaneció en el registro y avisó de que el nombre ya existía. Supabase devolvió `username already exists`, no creó una cuenta de Auth y el intento posterior de iniciar sesión con esas credenciales fue rechazado. |
+| PR-04 | Configuración persistente | OK | Se guardaron los volúmenes 25/35/50. Tras cerrar sesión y volver a entrar, aparecieron los mismos valores. |
+| PR-05 | Progreso y desbloqueo | OK de integración | Con la primera luna marcada como completada, la segunda apareció disponible tanto en Supabase como en la pantalla de selección. Falta conservar una captura obtenida al terminar manualmente el nivel completo. |
+| PR-06 | Continuar partida | OK | Después de cargar el progreso, el botón «Continuar» abrió directamente la historia de la segunda luna. |
+| PR-07 | Mejor tiempo | OK | Un tiempo de 120 segundos no sustituyó al de 90,5 segundos. Después, uno de 60 segundos sí lo mejoró. |
+| PR-08 | Clasificación | OK | El podio quedó ordenado por tiempo y solo mostró nombre de usuario y tiempo. La función pública devuelve además la luna y la posición, sin correo ni fecha de nacimiento. |
+| PR-09 | Aislamiento entre cuentas | OK | La cuenta B intentó consultar el progreso de la cuenta A y recibió una lista vacía por las políticas RLS. Su propio progreso también estaba vacío. |
+| PR-10 | Reiniciar progreso | OK | Se vació `player_progress`, la segunda luna volvió a quedar bloqueada y el tiempo de 60 segundos se mantuvo. El primer intento con una sesión caducada mostró `JWT expired`; al iniciar sesión de nuevo funcionó. |
+| PR-11 | Cambiar nombre y contraseña | OK | El cambio de nombre funcionó. Después de cambiar la contraseña, la anterior fue rechazada y la nueva permitió iniciar sesión correctamente. |
+| PR-12 | Eliminar cuenta | OK | La cuenta temporal B se eliminó desde el juego. La aplicación volvió al inicio de sesión y las mismas credenciales dejaron de ser válidas. Las claves foráneas con `ON DELETE CASCADE` eliminan sus filas relacionadas. |
+| PR-13 | Pérdida de conexión y reintento | Pendiente | Falta realizar la prueba desconectando la red durante el guardado y usando «Reintentar» al recuperarla. |
 
-## Estado de verificación
+## Despliegue de Supabase
 
-- Revisión estática del código: realizada.
-- Ejecución de la migración en el proyecto compartido: realizada el 7 de diciembre de 2026. El editor SQL de Supabase devolvió `Success. No rows returned`.
-- Consulta anónima de la clasificación: realizada. La API devolvió HTTP 200 y una lista vacía, sin mostrar datos privados.
-- Intento anónimo de reiniciar el progreso: realizado. La API devolvió HTTP 400 con el mensaje `authentication required`, por lo que la operación queda protegida.
-- Pruebas desde las pantallas de Godot: pendientes de que las pantallas de perfil, configuración y clasificación estén conectadas.
-- Pruebas con dos usuarios: pendientes.
+Para preparar la base de datos se crea un proyecto en Supabase y se ejecutan, en orden, los archivos de `supabase/migrations/` desde el editor SQL. Estas migraciones crean las tablas, las funciones, los triggers y las políticas RLS. El juego se conecta mediante la URL del proyecto y la clave pública o publicable. La clave administrativa no se incluye en el repositorio ni en el ejecutable, porque daría permisos que el jugador no debe tener.
 
-La estructura necesaria ya está instalada, pero la aportación no debe marcarse como completamente verificada hasta registrar los resultados de las pruebas PD-01 a PD-09.
+Una vez aplicadas las migraciones, se comprueba que el registro cree el perfil y la configuración inicial, y que las operaciones privadas utilicen el token de la sesión. La clasificación se consulta mediante una función pública limitada a los datos que pueden mostrarse. Antes de entregar conviene probar el proyecto en una instalación limpia y confirmar que las migraciones disponibles reproducen la misma estructura usada durante el desarrollo.
+
+## Incidencias detectadas
+
+- El registro con un nombre repetido creaba inicialmente un alias alternativo. Se corrigió `handle_new_user` para rechazar los nombres duplicados y se añadió la migración `202612180001_enforce_username_rules.sql`, que también unifica el límite máximo de 16 caracteres.
+- Las sesiones caducadas devuelven `JWT expired`. Sería recomendable renovar el token con `refresh_token` o enviar al usuario a la pantalla de inicio de sesión con un mensaje claro.

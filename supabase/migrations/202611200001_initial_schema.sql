@@ -21,7 +21,7 @@ create table public.players (
   date_of_birth date not null,
   created_at timestamptz not null default timezone('utc', now()),
   updated_at timestamptz not null default timezone('utc', now()),
-  constraint players_username_length check (char_length(username) between 3 and 24),
+  constraint players_username_length check (char_length(username) between 3 and 16),
   constraint players_username_format check (username ~ '^[A-Za-z0-9_]+$')
 );
 
@@ -126,9 +126,9 @@ declare
 begin
   requested_username := nullif(trim(new.raw_user_meta_data ->> 'nombre_usuario'), '');
   if requested_username is null
-     or char_length(requested_username) not between 3 and 24
+     or char_length(requested_username) not between 3 and 16
      or requested_username !~ '^[A-Za-z0-9_]+$' then
-    requested_username := 'jugador_' || substr(new.id::text, 1, 8);
+    raise exception 'invalid username';
   end if;
 
   begin
@@ -145,10 +145,7 @@ begin
   insert into public.player_settings (user_id) values (new.id);
   return new;
 exception when unique_violation then
-  insert into public.players (user_id, username, date_of_birth)
-  values (new.id, 'jugador_' || substr(new.id::text, 1, 8), requested_birth_date);
-  insert into public.player_settings (user_id) values (new.id);
-  return new;
+  raise exception 'username already exists';
 end;
 $$;
 
