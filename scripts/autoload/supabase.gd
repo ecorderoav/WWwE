@@ -29,6 +29,7 @@ func registrar(email: String, password: String, nombre: String, fecha_nacimiento
 	var r: Dictionary = await _peticion("/auth/v1/signup", HTTPClient.METHOD_POST, cuerpo)
 	if r.ok:
 		_guardar_sesion(r.datos)
+		await _cargar_nombre_real()
 	elif r.codigo == 500:
 		r.error = "No se ha podido crear la cuenta: el nombre de usuario ya existe o la fecha no es válida."
 	return r
@@ -40,7 +41,15 @@ func iniciar_sesion(email: String, password: String) -> Dictionary:
 	var r: Dictionary = await _peticion("/auth/v1/token?grant_type=password", HTTPClient.METHOD_POST, cuerpo)
 	if r.ok:
 		_guardar_sesion(r.datos)
+		await _cargar_nombre_real()
 	return r
+
+
+# El nombre que vale es el de la tabla players (se puede cambiar desde el perfil);
+# el de los metadatos de la cuenta solo es el que se escribió al registrarse.
+func _cargar_nombre_real() -> void:
+	if ha_iniciado_sesion():
+		await obtener_perfil()
 
 
 func cerrar_sesion() -> void:
