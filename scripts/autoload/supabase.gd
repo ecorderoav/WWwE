@@ -31,7 +31,7 @@ func registrar(email: String, password: String, nombre: String, fecha_nacimiento
 		_guardar_sesion(r.datos)
 		await _cargar_nombre_real()
 	elif r.codigo == 500:
-		r.error = "No se ha podido crear la cuenta: el nombre de usuario ya existe o la fecha no es válida."
+		r.error = "Ese nombre de usuario ya existe o la fecha no es válida."
 	return r
 
 
