@@ -74,9 +74,9 @@ func actualizar_nombre_usuario(nuevo_nombre: String) -> Dictionary:
 	if not ha_iniciado_sesion():
 		return _error_sin_sesion()
 	var nombre := nuevo_nombre.strip_edges()
-	var regex := RegEx.create_from_string("^[A-Za-z0-9_]{3,24}$")
+	var regex := RegEx.create_from_string("^[A-Za-z0-9_]{3,16}$")
 	if regex.search(nombre) == null:
-		return _error_local("El nombre debe tener de 3 a 24 caracteres (letras, números o _).")
+		return _error_local("El nombre debe tener de 3 a 16 caracteres (letras, números o _).")
 	var ruta := "/rest/v1/players?user_id=eq.%s" % usuario_id.uri_encode()
 	var headers := PackedStringArray(["Prefer: return=representation"])
 	var r: Dictionary = await _peticion(ruta, HTTPClient.METHOD_PATCH, {"username": nombre}, headers)
